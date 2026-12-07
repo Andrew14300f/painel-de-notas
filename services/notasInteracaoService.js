@@ -1,4 +1,5 @@
 {
+    const CONFIG = window.NotasInteracaoConfig;
     const CAMPOS_EDITAVEIS = new Set(['descricao', 'conteudo']);
 
     function normalizarNota(nota, indice) {
@@ -41,6 +42,23 @@
         return atualizarNota(lista, id, { descricao: '', conteudo: '' });
     }
 
-    window.NotasInteracaoService = Object.freeze({ normalizarNotas, trocarNotas, atualizarNota, limparNota });
+    function quantidadeValida(quantidade) {
+        return Number.isInteger(quantidade)
+            && quantidade >= CONFIG.QUANTIDADE_NOTAS_MINIMA
+            && quantidade <= CONFIG.QUANTIDADE_NOTAS_MAXIMA;
+    }
+
+    function criarNotaVazia(indice) {
+        return { id: `nota-${indice + 1}`, numero: indice + 1, descricao: '', conteudo: '' };
+    }
+
+    function ajustarQuantidade(lista, quantidade) {
+        if (!Array.isArray(lista) || !quantidadeValida(quantidade)) throw new TypeError('Quantidade de notas inválida.');
+        const notas = lista.slice(0, quantidade);
+        while (notas.length < quantidade) notas.push(criarNotaVazia(notas.length));
+        return notas;
+    }
+
+    window.NotasInteracaoService = Object.freeze({ normalizarNotas, trocarNotas, atualizarNota, limparNota, quantidadeValida, ajustarQuantidade });
 }
 
