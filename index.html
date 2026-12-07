@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Notas</title>
+
+    <!-- Fontes do Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="styles/login.css">
+    <link rel="stylesheet" href="styles/notas-interaction.css">
+</head>
+<body>
+
+<section id="loginView" class="login-page" aria-labelledby="loginTitle">
+  <div class="login-decoration login-decoration-back" aria-hidden="true"></div>
+  <div class="login-decoration login-decoration-front" aria-hidden="true"></div>
+  <div class="login-card">
+    <p class="login-logo">Your logo</p>
+    <h1 id="loginTitle">Login</h1>
+    <form id="loginForm" novalidate>
+      <label for="loginUsuario">Email</label>
+      <div class="login-field">
+        <input id="loginUsuario" name="usuario" type="text" placeholder="username@gmail.com" autocomplete="username" required>
+      </div>
+      <label for="loginSenha">Password</label>
+      <div class="login-field">
+        <input id="loginSenha" name="senha" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button id="toggleSenha" class="login-toggle" type="button" aria-label="Mostrar senha" aria-pressed="false">
+          <span aria-hidden="true">◉</span>
+        </button>
+      </div>
+      <p id="loginErro" class="login-error" role="alert" hidden>Não foi possível entrar. Verifique suas credenciais e tente novamente.</p>
+      <button class="login-submit" type="submit">Sign in</button>
+    </form>
+    <button class="login-forgot" type="button" title="Em breve" disabled>Forgot Password?</button>
+    <p class="login-divider">or continue with</p>
+    <div class="login-social" aria-label="Login social indisponível">
+      <button type="button" title="Em breve" aria-label="Google: Em breve" disabled>G</button>
+      <button type="button" title="Em breve" aria-label="GitHub: Em breve" disabled>●</button>
+      <button type="button" title="Em breve" aria-label="Facebook: Em breve" disabled>f</button>
+    </div>
+    <p class="login-register">Don't have an account yet? <span>Register for free</span></p>
+  </div>
+</section>
+
+<div id="appView" class="app" hidden>
+
+  <!-- Cabeçalho Principal -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">§</div>
+      <div>
+        <h1>Painel de Notas </h1>
+        <p class="brand-sub">Respostas rápidas e suporte com IA</p>
+      </div>
+    </div>
+    <button id="btnSair" class="btn-manage" type="button">Sair</button>
+  </header>
+
+  <section class="notas-grid" id="listaNotas" aria-label="Notas"></section>
+  <p id="notasStatus" class="notas-status" role="status" aria-live="polite"></p>
+
+  <!-- Área Final (Nota 13 com IA) -->
+  <div class="area-final">
+    <div class="nota-card nota-13">
+      <div class="note-header-ia">
+        <span class="note-index mono">Nº 13 — IA ASSISTANT</span>
+      </div>
+      <textarea id="nota13" placeholder="Digite aqui sua nota personalizada em branco para reescrever ou melhorar com IA..."></textarea>
+      
+      <div class="centralizar-btn">
+        <button onclick="copiarTexto('nota13', this)" class="btn-copiar">Copiar Nota em Branco</button>
+        <button onclick="melhorarTexto()" id="btnMelhorar" class="btn-ia">✨ Melhorar com IA</button>
+      </div>
+      <div id="msg13" class="msg-status-ia"></div>
+    </div>
+  </div>
+
+</div>
+
+<template id="templateNota">
+  <article class="nota-card">
+    <div class="nota-cabecalho" data-arrasto role="button" tabindex="0" aria-haspopup="dialog">
+      <span data-titulo></span>
+      <span class="nota-numero" data-numero></span>
+    </div>
+    <textarea class="nota-texto" data-conteudo></textarea>
+    <div class="nota-acoes">
+      <button class="nota-acao" data-acao="copiar" type="button">Copiar</button>
+      <button class="nota-acao" data-acao="excluir" type="button">Excluir</button>
+    </div>
+  </article>
+</template>
+
+<div id="dialogoNota" class="notas-dialogo-fundo" hidden inert aria-hidden="true">
+  <section class="notas-dialogo" role="dialog" aria-modal="true" aria-labelledby="tituloDialogoNota" tabindex="-1">
+    <h2 id="tituloDialogoNota">Editar nota</h2>
+    <label for="descricaoNota">Descrição</label>
+    <input id="descricaoNota" type="text" autocomplete="off">
+    <label for="conteudoNota">Texto da nota</label>
+    <textarea id="conteudoNota"></textarea>
+    <div class="notas-dialogo-acoes">
+      <button class="nota-acao" data-acao="copiar" type="button">Copiar</button>
+      <button class="btn-danger" data-acao="excluir" type="button">Excluir</button>
+      <button class="btn-manage" data-acao="fechar" type="button">Fechar</button>
+    </div>
+  </section>
+</div>
+
+<script src="config/authConfig.js"></script>
+<script src="services/authService.js"></script>
+<script src="config/notasInteracaoConfig.js"></script>
+<script src="services/notasInteracaoService.js"></script>
+<script src="services/notasStorageService.js"></script>
+<script src="services/clipboardService.js"></script>
+<script src="services/iaService.js"></script>
+<script src="views/loginView.js"></script>
+<script src="views/iaView.js"></script>
+<script src="views/script.js"></script>
+<script src="components/notas/notaCard.js"></script>
+<script src="components/notas/actions.js"></script>
+<script src="views/notasView.js"></script>
+<script src="components/notas/dialog.js"></script>
+<script src="components/notas/interaction.js"></script>
+<script src="components/notas/selection.js"></script>
+</body>
+</html>
+
