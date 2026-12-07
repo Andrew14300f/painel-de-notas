@@ -6,6 +6,8 @@
     const BLUR_FUNDO = 6;
     const DURACAO_FEEDBACK_COPIA = 1200;
     const QUANTIDADE_NOTAS_PADRAO = 12;
+    const QUANTIDADE_NOTAS_MINIMA = 1;
+    const QUANTIDADE_NOTAS_MAXIMA = 50;
 
     function criarNotasPadrao() {
         return Array.from({ length: QUANTIDADE_NOTAS_PADRAO }, (_, indice) => ({
@@ -23,6 +25,8 @@
         DURACAO_ANIMACAO_DIALOGO,
         BLUR_FUNDO,
         DURACAO_FEEDBACK_COPIA,
+        QUANTIDADE_NOTAS_MINIMA,
+        QUANTIDADE_NOTAS_MAXIMA,
         criarNotasPadrao
     });
 }());
