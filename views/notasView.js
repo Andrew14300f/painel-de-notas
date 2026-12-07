@@ -73,6 +73,20 @@
         }
     }
 
+    function definirQuantidade() {
+        const valor = window.prompt(`Quantidade de notas (atual: ${notas.length}):`, String(notas.length));
+        if (valor === null) return;
+        const quantidade = Number.parseInt(valor, 10);
+        if (!SERVICE.quantidadeValida(quantidade)) {
+            anunciar('Informe uma quantidade entre 1 e 50.', true);
+            return;
+        }
+        notas = SERVICE.ajustarQuantidade(notas, quantidade);
+        salvar();
+        renderizarNotas();
+        anunciar(`Quantidade atualizada para ${quantidade} notas.`);
+    }
+
     window.NotasAcoes.configurar({
         getNotas: () => notas,
         setNotas: (atualizadas) => { notas = atualizadas; },
@@ -88,6 +102,7 @@
     document.addEventListener('notas:trocar', tratarTroca);
     document.addEventListener('notas:restaurar', restaurarPadroes);
     document.getElementById('btnRestaurarPadroes')?.addEventListener('click', restaurarPadroes);
+    document.getElementById('btnQuantidadeNotas')?.addEventListener('click', definirQuantidade);
     try {
         notas = STORAGE.carregarNotas();
         renderizarNotas();
